@@ -258,7 +258,12 @@ server.setRequestHandler(CallToolRequestSchema, async (request) => {
         try {
           const { page = 2, pageSize = 500 } = (args as { page?: number; pageSize?: number }) ?? {};
           const apiUrl = `http://localhost:5000/api/students?page=${page}&pageSize=${pageSize}`;
-          const response = await fetch(apiUrl);
+          const apiUsername = process.env.API_USERNAME ?? "admin";
+          const apiPassword = process.env.API_PASSWORD ?? "Admin@123";
+          const basicAuth = Buffer.from(`${apiUsername}:${apiPassword}`).toString("base64");
+          const response = await fetch(apiUrl, {
+            headers: { Authorization: `Basic ${basicAuth}` },
+          });
 
           if (!response.ok) {
             throw new Error(`API returned status ${response.status}`);
