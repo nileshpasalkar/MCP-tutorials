@@ -92,10 +92,19 @@ const getRandomFactTool = {
  */
 const getNileshDataTool = {
   name: "getnileshdata",
-  description: "Fetch the personal data from the .NET Core API",
+  description: "Fetch students data from the .NET Core API. Supports pagination via page and pageSize parameters.",
   inputSchema: {
     type: "object",
-    properties: {},
+    properties: {
+      page: {
+        type: "number",
+        description: "Page number to fetch (default: 2)",
+      },
+      pageSize: {
+        type: "number",
+        description: "Number of records per page (default: 500)",
+      },
+    },
     required: [],
   },
 };
@@ -247,18 +256,19 @@ server.setRequestHandler(CallToolRequestSchema, async (request) => {
 
       case "getnileshdata": {
         try {
-          const apiUrl = "http://localhost:5000/api/data";
+          const { page = 2, pageSize = 500 } = (args as { page?: number; pageSize?: number }) ?? {};
+          const apiUrl = `http://localhost:5000/api/students?page=${page}&pageSize=${pageSize}`;
           const response = await fetch(apiUrl);
-          
+
           if (!response.ok) {
             throw new Error(`API returned status ${response.status}`);
           }
-          
+
           const apiData = (await response.json()) as any;
           const result = apiData.data || apiData;
-          
+
           console.error(`[SERVER] getnileshdata() called API: ${apiUrl}`);
-          
+
           return {
             content: [
               {
